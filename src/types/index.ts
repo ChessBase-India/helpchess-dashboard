@@ -1,4 +1,3 @@
-import type { FC } from 'react'
 import type { Icon } from '@tabler/icons-react'
 
 export interface NavItem {
