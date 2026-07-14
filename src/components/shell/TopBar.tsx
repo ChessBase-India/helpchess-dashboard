@@ -1,33 +1,18 @@
 'use client'
 
-import { AppShell, Burger, Group, Text } from '@mantine/core'
+import { Separator } from '@/components/ui/separator'
+import { SidebarTrigger } from '@/components/ui/sidebar'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
-import { useUIStore } from '@/stores/useUIStore'
 
 export function TopBar() {
-  const mobileNavOpen = useUIStore((s) => s.mobileNavOpen)
-  const toggleMobileNav = useUIStore((s) => s.toggleMobileNav)
-
   return (
-    <AppShell.Header>
-      <Group h="100%" px="md" justify="space-between">
-        <Group gap="sm">
-          <Burger
-            opened={mobileNavOpen}
-            onClick={toggleMobileNav}
-            hiddenFrom="sm"
-            size="sm"
-            aria-label="Toggle navigation"
-          />
-          <Text fw={700} size="lg" c="brand">
-            HelpChess
-          </Text>
-        </Group>
-
-        <Group gap="xs">
-          <ThemeToggle />
-        </Group>
-      </Group>
-    </AppShell.Header>
+    <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
+      <SidebarTrigger className="-ml-1" />
+      <Separator orientation="vertical" className="mr-2 !h-4" />
+      <h1 className="text-base font-semibold text-primary">HelpChess</h1>
+      <div className="ml-auto flex items-center gap-1">
+        <ThemeToggle />
+      </div>
+    </header>
   )
 }

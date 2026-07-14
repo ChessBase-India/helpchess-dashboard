@@ -1,9 +1,9 @@
-import type { Icon } from '@tabler/icons-react'
+import type { LucideIcon } from 'lucide-react'
 
 export interface NavItem {
   label: string
   href: string
-  icon: Icon
+  icon: LucideIcon
 }
 
 export interface SessionUser {

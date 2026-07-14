@@ -1,11 +1,13 @@
 'use client'
 
 import { useEffect } from 'react'
-import { AppShell as MantineAppShell } from '@mantine/core'
-import { useUIStore } from '@/stores/useUIStore'
 import { useAuthStore } from '@/stores/useAuthStore'
+import {
+  SidebarProvider,
+  SidebarInset,
+} from '@/components/ui/sidebar'
+import { AppSidebar } from './Sidebar'
 import { TopBar } from './TopBar'
-import { Sidebar } from './Sidebar'
 import type { SessionUser } from '@/types'
 
 interface DashboardShellProps {
@@ -14,28 +16,22 @@ interface DashboardShellProps {
 }
 
 export function DashboardShell({ children, user }: DashboardShellProps) {
-  const mobileNavOpen = useUIStore((s) => s.mobileNavOpen)
-  const setMobileNavOpen = useUIStore((s) => s.setMobileNavOpen)
   const setUser = useAuthStore((s) => s.setUser)
 
   // Hydrate auth store from server-decoded session
   useEffect(() => {
-    if (user) setUser(user)
+    if (user) {
+      setUser(user)
+    }
   }, [user, setUser])
 
   return (
-    <MantineAppShell
-      header={{ height: 60 }}
-      navbar={{
-        width: 220,
-        breakpoint: 'sm',
-        collapsed: { mobile: !mobileNavOpen },
-      }}
-      padding="md"
-    >
-      <TopBar />
-      <Sidebar />
-      <MantineAppShell.Main>{children}</MantineAppShell.Main>
-    </MantineAppShell>
+    <SidebarProvider>
+      <AppSidebar />
+      <SidebarInset>
+        <TopBar />
+        <main className="flex-1 p-4 md:p-6">{children}</main>
+      </SidebarInset>
+    </SidebarProvider>
   )
 }

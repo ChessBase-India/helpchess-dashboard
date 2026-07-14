@@ -2,21 +2,20 @@
 
 import { Suspense, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import {
-  Box,
-  Button,
-  Center,
-  Paper,
-  PasswordInput,
-  Stack,
-  Text,
-  TextInput,
-  Title,
-} from '@mantine/core'
-import { notifications } from '@mantine/notifications'
+import { toast } from 'sonner'
 
 import { useAuthStore } from '@/stores/useAuthStore'
 import type { SessionUser } from '@/types'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
 
 function LoginForm() {
   const router = useRouter()
@@ -40,67 +39,68 @@ function LoginForm() {
 
       if (!res.ok) {
         const { error } = await res.json()
-        notifications.show({ color: 'red', title: 'Login failed', message: error })
+        toast.error('Login failed', { description: error })
         return
       }
 
       const { user }: { user: SessionUser } = await res.json()
       setUser(user)
 
-      const from = searchParams.get('from') || '/tasks'
+      const from = searchParams.get('from') || '/dashboard'
       router.push(from)
     } catch {
-      notifications.show({ color: 'red', title: 'Error', message: 'Something went wrong' })
+      toast.error('Error', { description: 'Something went wrong' })
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <Stack gap="md">
-        <TextInput
-          label="Email"
-          placeholder="admin@hc.internal"
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="space-y-2">
+        <Label htmlFor="email">Email</Label>
+        <Input
+          id="email"
           type="email"
+          placeholder="admin@hc.internal"
           value={email}
-          onChange={(e) => setEmail(e.currentTarget.value)}
+          onChange={(e) => setEmail(e.target.value)}
           required
           autoFocus
         />
-        <PasswordInput
-          label="Password"
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="password">Password</Label>
+        <Input
+          id="password"
+          type="password"
           placeholder="Your password"
           value={password}
-          onChange={(e) => setPassword(e.currentTarget.value)}
+          onChange={(e) => setPassword(e.target.value)}
           required
         />
-        <Button type="submit" fullWidth mt="xs" loading={loading}>
-          Sign in
-        </Button>
-      </Stack>
+      </div>
+      <Button type="submit" className="w-full" disabled={loading}>
+        {loading ? 'Signing in…' : 'Sign in'}
+      </Button>
     </form>
   )
 }
 
 export default function LoginPage() {
   return (
-    <Center h="100dvh" bg="var(--mantine-color-default-hover)">
-      <Box w="100%" maw={400} px="md">
-        <Paper shadow="sm" p="xl" radius="lg" withBorder>
-          <Stack gap="xs" mb="xl">
-            <Title order={2} fw={700}>
-              HC Dash
-            </Title>
-            <Text c="dimmed" size="sm">
-              Sign in to your account
-            </Text>
-          </Stack>
+    <div className="flex min-h-dvh items-center justify-center bg-muted/40 px-4">
+      <Card className="w-full max-w-sm">
+        <CardHeader>
+          <CardTitle className="text-2xl">HC Dash</CardTitle>
+          <CardDescription>Sign in to your account</CardDescription>
+        </CardHeader>
+        <CardContent>
           <Suspense>
             <LoginForm />
           </Suspense>
-        </Paper>
-      </Box>
-    </Center>
+        </CardContent>
+      </Card>
+    </div>
   )
 }
