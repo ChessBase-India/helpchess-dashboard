@@ -1,16 +1,24 @@
-import { Card, Stack, Text, Title } from '@mantine/core'
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
 
 export const metadata = { title: 'Settings — HC Dash' }
 
 export default function SettingsPage() {
   return (
-    <Stack gap="lg">
-      <Title order={2}>Settings</Title>
-      <Card withBorder>
-        <Text c="dimmed" size="sm">
-          Settings will appear here.
-        </Text>
+    <div className="space-y-6">
+      <h2 className="text-2xl font-bold tracking-tight">Settings</h2>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-sm font-medium text-muted-foreground">
+            Settings will appear here.
+          </CardTitle>
+        </CardHeader>
+        <CardContent />
       </Card>
-    </Stack>
+    </div>
   )
 }

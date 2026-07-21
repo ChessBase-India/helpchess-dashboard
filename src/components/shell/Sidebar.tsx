@@ -1,66 +1,124 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
-import { AppShell, Avatar, Box, Divider, Group, Stack, Text, UnstyledButton } from '@mantine/core'
-import { notifications } from '@mantine/notifications'
+import { useRouter, usePathname } from 'next/navigation'
+import Link from 'next/link'
+import { LogOut } from 'lucide-react'
+import { toast } from 'sonner'
 import { NAV_ITEMS } from '@/lib/navigation'
 import { useAuthStore } from '@/stores/useAuthStore'
-import { useUIStore } from '@/stores/useUIStore'
-import { NavItem } from './NavItem'
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarSeparator,
+  useSidebar,
+} from '@/components/ui/sidebar'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 
-export function Sidebar() {
+export function AppSidebar() {
   const router = useRouter()
+  const pathname = usePathname()
   const user = useAuthStore((s) => s.user)
   const clearUser = useAuthStore((s) => s.clearUser)
-  const setMobileNavOpen = useUIStore((s) => s.setMobileNavOpen)
-
-  function closeNav() {
-    setMobileNavOpen(false)
-  }
+  const { setOpenMobile } = useSidebar()
 
   async function handleLogout() {
     await fetch('/api/auth/logout', { method: 'POST' })
     clearUser()
-    notifications.show({ color: 'green', message: 'Signed out successfully' })
+    toast.success('Signed out successfully')
     router.push('/login')
   }
 
-  return (
-    <AppShell.Navbar p="sm">
-      <AppShell.Section grow>
-        <Stack gap={4}>
-          {NAV_ITEMS.map((item) => (
-            <NavItem key={item.href} item={item} onClick={closeNav} />
-          ))}
-        </Stack>
-      </AppShell.Section>
+  function handleNavClick() {
+    setOpenMobile(false)
+  }
 
-      <AppShell.Section>
-        <Divider mb="sm" />
-        <UnstyledButton
-          onClick={handleLogout}
-          w="100%"
-          style={{ borderRadius: 'var(--mantine-radius-md)' }}
-          p="xs"
-        >
-          <Group gap="sm">
-            <Avatar
-              size={32}
-              radius="xl"
-              color="brand"
-              name={user?.name ?? 'U'}
-            />
-            <Box style={{ flex: 1, overflow: 'hidden' }}>
-              <Text size="sm" fw={500} truncate>
-                {user?.name ?? 'User'}
-              </Text>
-              <Text size="xs" c="dimmed" truncate>
-                {user?.email ?? ''}
-              </Text>
-            </Box>
-          </Group>
-        </UnstyledButton>
-      </AppShell.Section>
-    </AppShell.Navbar>
+  return (
+    <Sidebar collapsible="icon">
+      <SidebarHeader>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton size="lg" asChild>
+              <Link href="/dashboard">
+                <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                  <span className="text-sm font-bold">HC</span>
+                </div>
+                <div className="grid flex-1 text-left text-sm leading-tight">
+                  <span className="truncate font-semibold">HelpChess</span>
+                  <span className="truncate text-xs text-muted-foreground">
+                    Portal
+                  </span>
+                </div>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarHeader>
+
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupLabel>Navigation</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {NAV_ITEMS.map((item) => {
+                const isActive =
+                  pathname === item.href ||
+                  pathname.startsWith(item.href + '/')
+                return (
+                  <SidebarMenuItem key={item.href}>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={isActive}
+                      tooltip={item.label}
+                      onClick={handleNavClick}
+                    >
+                      <Link href={item.href}>
+                        <item.icon />
+                        <span>{item.label}</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                )
+              })}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+
+      <SidebarFooter>
+        <SidebarSeparator />
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              onClick={handleLogout}
+              tooltip="Sign out"
+              size="lg"
+            >
+              <Avatar className="size-6">
+                <AvatarFallback className="bg-primary/10 text-primary text-xs">
+                  {user?.name?.charAt(0) ?? 'U'}
+                </AvatarFallback>
+              </Avatar>
+              <div className="grid flex-1 text-left text-sm leading-tight">
+                <span className="truncate font-medium">
+                  {user?.name ?? 'User'}
+                </span>
+                <span className="truncate text-xs text-muted-foreground">
+                  {user?.email ?? ''}
+                </span>
+              </div>
+              <LogOut className="ml-auto size-4 text-muted-foreground" />
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
+    </Sidebar>
   )
 }
