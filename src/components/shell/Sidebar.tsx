@@ -72,16 +72,17 @@ export function AppSidebar() {
                   pathname === item.href ||
                   pathname.startsWith(item.href + '/')
                 return (
-                  <SidebarMenuItem key={item.href}>
+                  <SidebarMenuItem key={item.href} className="group">
                     <SidebarMenuButton
                       asChild
                       isActive={isActive}
                       tooltip={item.label}
                       onClick={handleNavClick}
+                      className="transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.97]"
                     >
-                      <Link href={item.href}>
-                        <item.icon />
-                        <span>{item.label}</span>
+                      <Link href={item.href} className="flex items-center gap-2">
+                        <item.icon className="transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-110" />
+                        <span className="transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:translate-x-0.5">{item.label}</span>
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
