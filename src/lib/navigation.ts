@@ -4,6 +4,7 @@ import {
   Users,
   Settings,
 } from 'lucide-react'
+
 import type { NavItem } from '@/types'
 
 export const NAV_ITEMS: NavItem[] = [

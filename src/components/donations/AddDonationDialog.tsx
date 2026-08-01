@@ -1,6 +1,9 @@
 'use client';
 
 import { useState } from 'react';
+import { CalendarDays } from 'lucide-react';
+import { toast } from 'sonner';
+
 import { useDonationsStore } from '@/stores/useDonationsStore';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -12,8 +15,6 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Calendar } from '@/components/ui/calendar';
 import { DonorCombobox } from './DonorCombobox';
 import { type PaymentMethod, type DonationStatus, type DonorSource } from '@/types';
-import { CalendarDays } from 'lucide-react';
-import { toast } from 'sonner';
 
 interface AddDonationDialogProps {
   open: boolean;

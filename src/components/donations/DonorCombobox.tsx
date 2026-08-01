@@ -1,11 +1,12 @@
 'use client';
 
 import { useState } from 'react';
+import { Check, ChevronsUpDown, Plus } from 'lucide-react';
+
 import { useDonationsStore } from '@/stores/useDonationsStore';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Button } from '@/components/ui/button';
-import { Check, ChevronsUpDown, Plus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface DonorComboboxProps {

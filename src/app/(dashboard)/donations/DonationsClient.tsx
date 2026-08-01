@@ -1,12 +1,13 @@
 'use client';
 
 import { useState } from 'react';
+import { Plus } from 'lucide-react';
+
 import { useDonationsStore } from '@/stores/useDonationsStore';
 import { DonationSearchFilters } from '@/components/donations/DonationSearchFilters';
 import { DonationsTable } from '@/components/donations/DonationsTable';
 import { AddDonationDialog } from '@/components/donations/AddDonationDialog';
 import { Button } from '@/components/ui/button';
-import { Plus } from 'lucide-react';
 
 export function DonationsClient() {
   const [dialogOpen, setDialogOpen] = useState(false);

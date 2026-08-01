@@ -4,6 +4,7 @@ import { useRouter, usePathname } from 'next/navigation'
 import Link from 'next/link'
 import { LogOut } from 'lucide-react'
 import { toast } from 'sonner'
+
 import { NAV_ITEMS } from '@/lib/navigation'
 import { useAuthStore } from '@/stores/useAuthStore'
 import {

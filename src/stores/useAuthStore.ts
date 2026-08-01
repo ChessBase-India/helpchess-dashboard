@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+
 import type { SessionUser } from '@/types'
 
 interface AuthState {

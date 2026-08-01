@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { UserPlus } from 'lucide-react';
+
 import { useDonationsStore } from '@/stores/useDonationsStore';
 import { DonorStatsCards } from '@/components/donors/DonorStatsCards';
 import { DonorSearchFilters } from '@/components/donors/DonorSearchFilters';
@@ -9,7 +11,6 @@ import { DonorDetailsSheet } from '@/components/donors/DonorDetailsSheet';
 import { AddDonorModal } from '@/components/donors/AddDonorModal';
 import { AddDonationDialog } from '@/components/donations/AddDonationDialog';
 import { Button } from '@/components/ui/button';
-import { UserPlus } from 'lucide-react';
 import { type Donor } from '@/types';
 
 export function DonorsClient() {

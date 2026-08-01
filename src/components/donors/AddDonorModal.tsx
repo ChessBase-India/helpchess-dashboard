@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { toast } from 'sonner';
+
 import {
   Dialog,
   DialogContent,
@@ -13,7 +15,6 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useDonationsStore } from '@/stores/useDonationsStore';
-import { toast } from 'sonner';
 import { type DonorSource } from '@/types';
 
 interface AddDonorModalProps {

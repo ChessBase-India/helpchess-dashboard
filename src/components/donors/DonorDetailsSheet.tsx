@@ -1,5 +1,7 @@
 'use client';
 
+import { Mail, Phone, MapPin, CreditCard, Calendar, HandCoins } from 'lucide-react';
+
 import {
   Sheet,
   SheetContent,
@@ -11,7 +13,6 @@ import { Separator } from '@/components/ui/separator';
 import { StatusBadge } from '@/components/donations/StatusBadge';
 import { useDonationsStore } from '@/stores/useDonationsStore';
 import { type Donor } from '@/types';
-import { Mail, Phone, MapPin, CreditCard, Calendar, HandCoins } from 'lucide-react';
 
 interface DonorDetailsSheetProps {
   donor: Donor | null;
