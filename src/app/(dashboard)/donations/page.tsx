@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+
 import { DonationsClient } from './DonationsClient';
 
 export const metadata: Metadata = {
