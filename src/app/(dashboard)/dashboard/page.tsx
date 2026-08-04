@@ -1,24 +1,19 @@
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import type { Metadata } from 'next';
 
-export const metadata = { title: 'Dashboard — HelpChess' }
+import { DashboardClient } from '@/components/dashboard/DashboardClient';
+
+export const metadata: Metadata = { title: 'Dashboard — HelpChess' };
 
 export default function DashboardPage() {
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-bold tracking-tight">Dashboard</h2>
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-sm font-medium text-muted-foreground">
-            Overview and key metrics will appear here.
-          </CardTitle>
-        </CardHeader>
-        <CardContent />
-      </Card>
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
+        <p className="text-muted-foreground">
+          Overview and key metrics for HelpChess.
+        </p>
+      </div>
+      <DashboardClient />
     </div>
-  )
+  );
 }

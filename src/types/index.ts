@@ -16,3 +16,139 @@ export interface SessionPayload {
   user: SessionUser
   exp: number
 }
+
+// ─── Enums / Union Types ───
+
+export type DonorSource = 'website' | 'manual' | 'import'
+
+export type DriveStatus = 'ACTIVE' | 'COMPLETED' | 'PLANNED'
+
+export type PaymentMethod =
+  | 'bank_transfer'
+  | 'upi'
+  | 'cash'
+  | 'cheque'
+  | 'razorpay'
+
+export type DonationSource = 'webhook' | 'cron' | 'manual'
+
+export type DonationStatus = 'completed' | 'pending' | 'failed'
+
+// ─── Embedded Objects ───
+
+export interface Address {
+  line1: string
+  line2?: string
+  city: string
+  state: string
+  pincode: string
+  country: string
+}
+
+export interface Transaction {
+  gatewayId?: string
+  gatewayOrderId?: string
+  method?: string
+  bank?: string
+  vpa?: string
+  fee?: number
+  tax?: number
+  status?: string
+}
+
+// ─── Donor ───
+
+export interface Donor {
+  _id: string
+  donorCode: string
+  firstName: string
+  lastName: string
+  fullName: string
+  email: string
+  phone: string
+  address?: Address
+  panNumber?: string
+  aadhaarNumber?: string
+  dateOfBirth?: string
+  source: DonorSource
+  notes?: string
+  tags: string[]
+  totalDonationAmount: number
+  totalDonationCount: number
+  firstDonationAt?: string
+  lastDonationAt?: string
+  createdBy?: string
+  createdAt: string
+  updatedAt: string
+}
+
+// ─── Drive (Campaign) ───
+
+export interface Drive {
+  _id: string
+  driveCode: string
+  title: string
+  description?: string
+  status: DriveStatus
+  startDate?: string
+  endDate?: string
+  targetAmount?: number
+  allocatedAmount: number
+  disbursedAmount: number
+  lockedAmount: number
+  createdBy?: string
+  createdAt: string
+  updatedAt: string
+}
+
+// ─── Donation ───
+
+export interface Donation {
+  _id: string
+  donationNumber: string
+  donorId: string
+  driveId: string
+  amount: number
+  currency: string
+  date: string
+  paymentMethod: PaymentMethod
+  source: DonationSource
+  status: DonationStatus
+  transaction?: Transaction
+  receiptNumber?: string
+  remarks?: string
+  receiptGenerated: boolean
+  certificateGenerated: boolean
+  emailSent: boolean
+  emailSentAt?: string
+  emailStatus?: string
+  metadata?: Record<string, unknown>
+  createdBy?: string
+  createdAt: string
+  updatedAt: string
+}
+
+// ─── Filter / Display helpers ───
+
+export interface DonationFilters {
+  query: string
+  dateFrom: string | null
+  dateTo: string | null
+  status: DonationStatus | 'all'
+  paymentMethod: PaymentMethod | 'all'
+  source: DonationSource | 'all'
+  driveId: string | 'all'
+}
+
+export interface DonorFilters {
+  query: string
+  source: DonorSource | 'all'
+  tag: string | 'all'
+  sortBy: 'amount_desc' | 'amount_asc' | 'count_desc' | 'recent' | 'name_asc'
+}
+
+export interface DonationRow extends Donation {
+  donorName: string
+  donorEmail: string
+  driveTitle: string
+}

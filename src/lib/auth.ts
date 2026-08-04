@@ -1,4 +1,5 @@
 import type { NextRequest } from 'next/server'
+
 import type { SessionPayload, SessionUser } from '@/types'
 
 export const SESSION_COOKIE = 'hc_session'
