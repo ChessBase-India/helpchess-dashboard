@@ -152,3 +152,57 @@ export interface DonationRow extends Donation {
   donorEmail: string
   driveTitle: string
 }
+
+// ─── User (backend: helpchess-backend /v1/users) ───
+
+export type UserStatus = 'active' | 'inactive' | 'suspended'
+
+export interface UserRoleRef {
+  _id: string
+  name: string
+  code: string
+  permissions: string[]
+  status: UserStatus
+}
+
+export interface User {
+  _id: string
+  firstName: string
+  lastName: string
+  fullName: string
+  email: string
+  roleId: UserRoleRef
+  status: UserStatus
+  lastLoginAt?: string
+  createdBy?: string
+  updatedBy?: string
+  isDeleted: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+export interface CreateUserPayload {
+  firstName: string
+  lastName: string
+  email: string
+  password: string
+  roleId: string
+  status?: UserStatus
+}
+
+export interface UpdateUserPayload {
+  firstName?: string
+  lastName?: string
+  email?: string
+  password?: string
+  roleId?: string
+  status?: UserStatus
+}
+
+export interface Paginated<T> {
+  items: T[]
+  total: number
+  page: number
+  limit: number
+  totalPages: number
+}
