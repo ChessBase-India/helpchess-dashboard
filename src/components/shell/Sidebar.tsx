@@ -5,6 +5,8 @@ import Link from 'next/link'
 import { LogOut } from 'lucide-react'
 import { toast } from 'sonner'
 
+import { useQueryClient } from '@tanstack/react-query'
+
 import { NAV_ITEMS } from '@/lib/navigation'
 import { useAuthStore } from '@/stores/useAuthStore'
 import {
@@ -26,16 +28,23 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 export function AppSidebar() {
   const router = useRouter()
   const pathname = usePathname()
+  const queryClient = useQueryClient()
   const user = useAuthStore((s) => s.user)
   const clearUser = useAuthStore((s) => s.clearUser)
   const { setOpenMobile } = useSidebar()
 
   async function handleLogout() {
-    await fetch('/api/auth/logout', { method: 'POST' })
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' })
+    } catch {
+      // Ignore network errors during logout
+    }
+    queryClient.clear()
     clearUser()
     toast.success('Signed out successfully')
     router.push('/login')
   }
+
 
   function handleNavClick() {
     setOpenMobile(false)

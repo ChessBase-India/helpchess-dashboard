@@ -153,7 +153,24 @@ export interface DonationRow extends Donation {
   driveTitle: string
 }
 
-// ─── User (backend: helpchess-backend /v1/users) ───
+// ─── Roles (backend: helpchess-backend /v1/roles) ───
+
+export type RoleStatus = 'active' | 'inactive'
+
+export interface Role {
+  _id: string
+  name: string
+  code: string
+  description?: string
+  permissions: string[]
+  status: RoleStatus
+  createdAt: string
+  updatedAt: string
+}
+
+export type PermissionCode = 'users.read' | 'users.write' | 'notes' | 'viewer'
+
+// ─── User (backend: helpchess-backend /v1/users, /v1/me) ───
 
 export type UserStatus = 'active' | 'inactive' | 'suspended'
 
@@ -162,7 +179,7 @@ export interface UserRoleRef {
   name: string
   code: string
   permissions: string[]
-  status: UserStatus
+  status: string
 }
 
 export interface User {
@@ -199,6 +216,10 @@ export interface UpdateUserPayload {
   status?: UserStatus
 }
 
+export interface HealthzResponse {
+  status: string
+}
+
 export interface Paginated<T> {
   items: T[]
   total: number
@@ -206,3 +227,4 @@ export interface Paginated<T> {
   limit: number
   totalPages: number
 }
+

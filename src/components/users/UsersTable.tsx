@@ -1,53 +1,62 @@
-'use client';
+'use client'
 
-import { MoreHorizontal, SearchX, RotateCcw, SquarePen, RefreshCw } from 'lucide-react';
+import { MoreHorizontal, SearchX, RotateCcw, SquarePen, RefreshCw, Eye } from 'lucide-react'
 
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Badge } from '@/components/ui/badge';
-import { Skeleton } from '@/components/ui/skeleton';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
-import { type User, type UserStatus } from '@/types';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Badge } from '@/components/ui/badge'
+import { Skeleton } from '@/components/ui/skeleton'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
+import { type User, type UserStatus } from '@/types'
 
 interface UsersTableProps {
-  data: User[];
-  isLoading: boolean;
-  isError: boolean;
-  errorMessage?: string;
-  onRetry: () => void;
-  onEditUser: (user: User) => void;
+  data: User[]
+  isLoading: boolean
+  isError: boolean
+  errorMessage?: string
+  canEdit?: boolean
+  onRetry: () => void
+  onEditUser: (user: User) => void
 }
 
 const STATUS_BADGE_VARIANT: Record<UserStatus, 'default' | 'secondary' | 'destructive'> = {
   active: 'default',
   inactive: 'secondary',
   suspended: 'destructive',
-};
+}
 
 function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/);
+  const parts = name.trim().split(/\s+/)
   if (parts.length === 0) {
-    return '';
+    return ''
   }
   if (parts.length === 1) {
-    return parts[0].substring(0, 1).toUpperCase();
+    return parts[0].substring(0, 1).toUpperCase()
   }
-  return `${parts[0].substring(0, 1)}${parts[parts.length - 1].substring(0, 1)}`.toUpperCase();
+  return `${parts[0].substring(0, 1)}${parts[parts.length - 1].substring(0, 1)}`.toUpperCase()
 }
 
 function formatDate(value?: string): string {
   if (!value) {
-    return '—';
+    return '—'
   }
   return new Date(value).toLocaleDateString('en-IN', {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
-  });
+  })
 }
 
-export function UsersTable({ data, isLoading, isError, errorMessage, onRetry, onEditUser }: UsersTableProps) {
+export function UsersTable({
+  data,
+  isLoading,
+  isError,
+  errorMessage,
+  canEdit = true,
+  onRetry,
+  onEditUser,
+}: UsersTableProps) {
   const bodyContent = (() => {
     if (isLoading) {
       return Array.from({ length: 5 }).map((_, index) => {
@@ -57,8 +66,8 @@ export function UsersTable({ data, isLoading, isError, errorMessage, onRetry, on
               <Skeleton className="h-10 w-full rounded-xl" />
             </TableCell>
           </TableRow>
-        );
-      });
+        )
+      })
     }
 
     if (isError) {
@@ -76,7 +85,7 @@ export function UsersTable({ data, isLoading, isError, errorMessage, onRetry, on
             </div>
           </TableCell>
         </TableRow>
-      );
+      )
     }
 
     if (data.length === 0) {
@@ -94,7 +103,7 @@ export function UsersTable({ data, isLoading, isError, errorMessage, onRetry, on
             </div>
           </TableCell>
         </TableRow>
-      );
+      )
     }
 
     return data.map((user, index) => {
@@ -110,7 +119,9 @@ export function UsersTable({ data, isLoading, isError, errorMessage, onRetry, on
                 <span className="text-xs font-bold text-primary font-mono">{getInitials(user.fullName)}</span>
               </div>
               <div className="flex flex-col">
-                <span className="font-semibold text-sm text-foreground group-hover:text-primary transition-colors">{user.fullName}</span>
+                <span className="font-semibold text-sm text-foreground group-hover:text-primary transition-colors">
+                  {user.fullName}
+                </span>
                 <span className="text-xs text-muted-foreground">{user.email}</span>
               </div>
             </div>
@@ -131,7 +142,11 @@ export function UsersTable({ data, isLoading, isError, errorMessage, onRetry, on
           <TableCell className="text-xs text-muted-foreground tabular-nums">
             {formatDate(user.createdAt)}
           </TableCell>
-          <TableCell onClick={(e) => { e.stopPropagation(); }}>
+          <TableCell
+            onClick={(e) => {
+              e.stopPropagation()
+            }}
+          >
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="h-8 w-8 p-0 rounded-full hover:bg-background/80">
@@ -140,16 +155,26 @@ export function UsersTable({ data, isLoading, isError, errorMessage, onRetry, on
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="rounded-xl">
-                <DropdownMenuItem onClick={() => { onEditUser(user); }}>
-                  <SquarePen className="mr-2 h-4 w-4" /> Edit User
-                </DropdownMenuItem>
+                {canEdit ? (
+                  <DropdownMenuItem
+                    onClick={() => {
+                      onEditUser(user)
+                    }}
+                  >
+                    <SquarePen className="mr-2 h-4 w-4" /> Edit User
+                  </DropdownMenuItem>
+                ) : (
+                  <DropdownMenuItem disabled className="text-xs text-muted-foreground">
+                    <Eye className="mr-2 h-4 w-4" /> Read-only mode
+                  </DropdownMenuItem>
+                )}
               </DropdownMenuContent>
             </DropdownMenu>
           </TableCell>
         </TableRow>
-      );
-    });
-  })();
+      )
+    })
+  })()
 
   return (
     <div className="rounded-2xl border border-border/50 overflow-hidden backdrop-blur-xl bg-card/80 animate-fade-in-up stagger-2">
@@ -167,5 +192,5 @@ export function UsersTable({ data, isLoading, isError, errorMessage, onRetry, on
         <TableBody>{bodyContent}</TableBody>
       </Table>
     </div>
-  );
+  )
 }

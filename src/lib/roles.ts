@@ -3,21 +3,31 @@ export interface RoleOption {
   name: string
 }
 
-// Temporary: roles are configured via NEXT_PUBLIC_USER_ROLES until the backend
-// exposes a GET /v1/roles endpoint.
-export const ROLE_OPTIONS: RoleOption[] = (() => {
-  try {
-    const raw = process.env.NEXT_PUBLIC_USER_ROLES
-    if (!raw) {
-      return []
-    }
-    const parsed = JSON.parse(raw) as RoleOption[]
-    return parsed.filter((r) => r.id && r.name)
-  } catch {
-    return []
-  }
-})()
+export const ADMIN_ROLE_CODE = 'admin'
 
-export function getRoleName(roleId: string): string | undefined {
-  return ROLE_OPTIONS.find((r) => r.id === roleId)?.name
+export const PERMISSIONS = {
+  usersRead: 'users.read',
+  usersWrite: 'users.write',
+  notes: 'notes',
+  viewer: 'viewer',
+} as const
+
+export function formatPermissionName(permission: string): string {
+  switch (permission) {
+    case 'users.read': {
+      return 'Read Users'
+    }
+    case 'users.write': {
+      return 'Manage Users'
+    }
+    case 'notes': {
+      return 'Manage Notes'
+    }
+    case 'viewer': {
+      return 'Viewer'
+    }
+    default: {
+      return permission
+    }
+  }
 }
