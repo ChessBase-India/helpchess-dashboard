@@ -168,8 +168,6 @@ export interface Role {
   updatedAt: string
 }
 
-export type PermissionCode = 'users.read' | 'users.write' | 'notes' | 'viewer'
-
 // ─── User (backend: helpchess-backend /v1/users, /v1/me) ───
 
 export type UserStatus = 'active' | 'inactive' | 'suspended'

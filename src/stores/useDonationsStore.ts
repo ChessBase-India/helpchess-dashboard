@@ -15,7 +15,6 @@ interface DonationsState {
   filteredDonations: () => DonationRow[];
   filteredDonors: () => Donor[];
   getDonorById: (id: string) => Donor | undefined;
-  getDriveById: (id: string) => Drive | undefined;
   getDonationsByDonorId: (donorId: string) => DonationRow[];
 
   setFilters: (filters: Partial<DonationFilters>) => void;
@@ -131,7 +130,7 @@ export const useDonationsStore = create<DonationsState>((set, get) => {
       let result = donations.map((donation) => {
         const donor = donors.find((d) => d._id === donation.donorId);
         const drive = drives.find((d) => d._id === donation.driveId);
-        
+
         return {
           ...donation,
           donorName: donor ? `${donor.firstName} ${donor.lastName}`.trim() : 'Unknown Donor',
@@ -143,9 +142,11 @@ export const useDonationsStore = create<DonationsState>((set, get) => {
       if (filters.query) {
         const lowerQuery = filters.query.toLowerCase();
         result = result.filter((row) => {
-          return row.donationNumber.toLowerCase().includes(lowerQuery) ||
+          return (
+            row.donationNumber.toLowerCase().includes(lowerQuery) ||
             row.donorName.toLowerCase().includes(lowerQuery) ||
-            row.donorEmail.toLowerCase().includes(lowerQuery);
+            row.donorEmail.toLowerCase().includes(lowerQuery)
+          );
         });
       }
 
@@ -157,31 +158,33 @@ export const useDonationsStore = create<DonationsState>((set, get) => {
       }
 
       if (filters.dateTo) {
-        const toDate = new Date(filters.dateTo).getTime();
+        const toDate = new Date(filters.dateTo);
+        toDate.setHours(23, 59, 59, 999);
+        const toTime = toDate.getTime();
         result = result.filter((row) => {
-          return new Date(row.date).getTime() <= toDate;
+          return new Date(row.date).getTime() <= toTime;
         });
       }
 
-      if (filters.status !== 'all') {
+      if (filters.status && filters.status !== 'all') {
         result = result.filter((row) => {
           return row.status === filters.status;
         });
       }
 
-      if (filters.paymentMethod !== 'all') {
+      if (filters.paymentMethod && filters.paymentMethod !== 'all') {
         result = result.filter((row) => {
           return row.paymentMethod === filters.paymentMethod;
         });
       }
 
-      if (filters.source !== 'all') {
+      if (filters.source && filters.source !== 'all') {
         result = result.filter((row) => {
           return row.source === filters.source;
         });
       }
 
-      if (filters.driveId !== 'all') {
+      if (filters.driveId && filters.driveId !== 'all') {
         result = result.filter((row) => {
           return row.driveId === filters.driveId;
         });
@@ -196,12 +199,6 @@ export const useDonationsStore = create<DonationsState>((set, get) => {
 
     getDonorById: (id: string) => {
       return get().donors.find((d) => {
-        return d._id === id;
-      });
-    },
-
-    getDriveById: (id: string) => {
-      return get().drives.find((d) => {
         return d._id === id;
       });
     },
@@ -253,7 +250,26 @@ export const useDonationsStore = create<DonationsState>((set, get) => {
           updatedAt: now,
         };
 
-        return { donations: [...state.donations, newDonation] };
+        const updatedDonors = state.donors.map((donor) => {
+          if (donor._id !== data.donorId) {
+            return donor;
+          }
+          const isCompleted = data.status === 'completed';
+          const donationAmount = isCompleted ? data.amount : 0;
+          return {
+            ...donor,
+            totalDonationAmount: donor.totalDonationAmount + donationAmount,
+            totalDonationCount: isCompleted ? donor.totalDonationCount + 1 : donor.totalDonationCount,
+            firstDonationAt: donor.firstDonationAt || data.date,
+            lastDonationAt: data.date,
+            updatedAt: now,
+          };
+        });
+
+        return {
+          donations: [...state.donations, newDonation],
+          donors: updatedDonors,
+        };
       });
     },
 

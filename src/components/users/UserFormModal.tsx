@@ -68,7 +68,7 @@ interface UserFormProps {
 function UserForm({ user, onDone }: UserFormProps) {
   const createUser = useCreateUserMutation()
   const updateUser = useUpdateUserMutation()
-  const rolesQuery = useRolesQuery({ status: 'all', pageSize: 100 })
+  const rolesQuery = useRolesQuery({ pageSize: 100 })
 
   const isEditing = Boolean(user)
 

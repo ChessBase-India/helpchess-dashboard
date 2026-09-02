@@ -1,8 +1,3 @@
-export interface RoleOption {
-  id: string
-  name: string
-}
-
 export const ADMIN_ROLE_CODE = 'admin'
 
 export const PERMISSIONS = {

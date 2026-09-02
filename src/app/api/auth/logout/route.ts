@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { SESSION_COOKIE } from '@/lib/auth'
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:3001'
-const CROSS_SITE_API = process.env.CROSS_SITE_API === 'true'
+const COOKIE_DOMAIN = process.env.COOKIE_DOMAIN || undefined
 const AUTH_COOKIE_ALLOWLIST = new Set(['access_token', 'refresh_token'])
 
 export async function POST(request: Request) {
@@ -22,16 +22,17 @@ export async function POST(request: Request) {
 
   const response = NextResponse.json({ ok: true })
 
-  // Clear session cookie
+  // Clear session cookie (host-only)
   response.cookies.delete(SESSION_COOKIE)
 
-  // Clear auth cookies
+  // Clear auth cookies across configured domain
   for (const name of AUTH_COOKIE_ALLOWLIST) {
     response.cookies.set(name, '', {
       httpOnly: true,
-      sameSite: CROSS_SITE_API ? 'none' : 'lax',
+      sameSite: 'lax',
       path: '/',
-      secure: process.env.NODE_ENV === 'production' || CROSS_SITE_API,
+      domain: COOKIE_DOMAIN,
+      secure: process.env.NODE_ENV === 'production',
       maxAge: 0,
     })
   }

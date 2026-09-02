@@ -3,9 +3,8 @@ import { SESSION_COOKIE, createSession } from '@/lib/auth'
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:3001'
 
-// Set to true when the API runs on a different registrable domain in production
-// (e.g. api.helpchess.io vs app.helpchess.com) so cookies survive cross-site requests.
-const CROSS_SITE_API = process.env.CROSS_SITE_API === 'true'
+// .helpchess.org in prod; leave unset in dev, where localhost cookies are already port-agnostic
+const COOKIE_DOMAIN = process.env.COOKIE_DOMAIN || undefined
 
 // Only forward cookies that are actually part of the auth contract with the backend.
 const AUTH_COOKIE_ALLOWLIST = new Set(['access_token', 'refresh_token'])
@@ -78,7 +77,7 @@ export async function POST(request: Request) {
   })
 
   // Forward backend auth cookies (access_token/refresh_token) to the browser.
-  // Same hostname means these are sent along to the API with credentials:'include'.
+  // Setting domain: COOKIE_DOMAIN allows cookies to be shared across sibling subdomains (e.g. api.helpchess.org).
   for (const cookie of backendRes.headers.getSetCookie()) {
     const [pair] = cookie.split(';')
     const eq = pair.indexOf('=')
@@ -92,9 +91,10 @@ export async function POST(request: Request) {
     const maxAgeMatch = cookie.match(/Max-Age=(\d+)/i)
     response.cookies.set(name, pair.slice(eq + 1).trim(), {
       httpOnly: true,
-      sameSite: CROSS_SITE_API ? 'none' : 'lax',
+      sameSite: 'lax',
       path: '/',
-      secure: process.env.NODE_ENV === 'production' || CROSS_SITE_API,
+      domain: COOKIE_DOMAIN,
+      secure: process.env.NODE_ENV === 'production',
       ...(maxAgeMatch ? { maxAge: Number(maxAgeMatch[1]) } : {}),
     })
   }

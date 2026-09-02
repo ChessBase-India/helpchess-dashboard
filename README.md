@@ -17,7 +17,7 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 | --- | --- | --- | --- |
 | `AUTH_SECRET` | Yes (server) | — | Secret used to sign/verify session cookies (HMAC-SHA256). Sessions fail without it. |
 | `NEXT_PUBLIC_API_BASE_URL` | No | `http://localhost:3001` | Base URL of the HelpChess backend API. |
-| `CROSS_SITE_API` | No | `false` | Set to `true` when the API runs on a different registrable domain in production (e.g. `api.helpchess.io` vs `app.helpchess.com`) so auth cookies survive cross-site requests (`SameSite=None; Secure`). |
+| `COOKIE_DOMAIN` | No | `undefined` (host-only) | Cookie domain (e.g. `.helpchess.org` in production) so auth cookies are shared across sibling subdomains (e.g. `dashboard.helpchess.org` and `api.helpchess.org`). Leave unset in local development. |
 
 ## Architecture
 
@@ -53,7 +53,7 @@ src/
 
 ### Authentication & Authorization
 
-- **Login** (`POST /api/auth/login`): validates the request body, proxies credentials to the backend `/v1/login`, and forwards the allowlisted backend auth cookies (`access_token`, `refresh_token`) to the browser as httpOnly cookies. It also sets an app-level signed session cookie (`hc_session`).
+- **Login** (`POST /api/auth/login`): validates the request body, proxies credentials to the backend `/v1/login`, and forwards the allowlisted backend auth cookies (`access_token`, `refresh_token`) to the browser as httpOnly cookies with `COOKIE_DOMAIN`. It also sets an app-level signed session cookie (`hc_session`).
 - **Logout** (`POST /api/auth/logout`): calls backend `/v1/logout` to invalidate server sessions, clears all auth cookies (`access_token`, `refresh_token`, `hc_session`), and clears TanStack Query cache.
 - **Sessions** (`src/lib/auth.ts`): the session cookie is a base64url payload plus an HMAC-SHA256 signature derived from `AUTH_SECRET`. `decodeSession` verifies the signature and expiry; tampered or expired sessions are rejected.
 - **User Profile & RBAC** (`src/hooks/use-auth.ts`): fetches active user profile from `/v1/me` with populated role data and permissions (`users.read`, `users.write`, admin superuser bypass). Protects write actions throughout the UI.

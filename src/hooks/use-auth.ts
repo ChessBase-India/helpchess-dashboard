@@ -2,12 +2,14 @@
 
 import { useQuery } from '@tanstack/react-query'
 
-import { apiClient } from '@/lib/api-client'
+import { ApiError, apiClient } from '@/lib/api-client'
 import { ADMIN_ROLE_CODE, PERMISSIONS } from '@/lib/roles'
 import { type HealthzResponse, type User } from '@/types'
 
 export const AUTH_ME_QUERY_KEY = ['auth', 'me'] as const
 export const HEALTHZ_QUERY_KEY = ['system', 'healthz'] as const
+
+const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:3001'
 
 export function useMeQuery() {
   return useQuery({
@@ -22,8 +24,13 @@ export function useMeQuery() {
 export function useHealthzQuery() {
   return useQuery({
     queryKey: HEALTHZ_QUERY_KEY,
-    queryFn: () => {
-      return apiClient.get<HealthzResponse>('/healthz')
+    queryFn: async (): Promise<HealthzResponse> => {
+      // /healthz returns { status: 'success' } directly without the { ok, err, data } envelope
+      const res = await fetch(`${BASE_URL}/healthz`)
+      if (!res.ok) {
+        throw new ApiError(`Health check failed with status ${res.status}`, res.status)
+      }
+      return (await res.json()) as HealthzResponse
     },
     refetchInterval: 30 * 1000, // check health every 30 seconds
     retry: 2,
@@ -59,5 +66,7 @@ export function usePermissions() {
     canManageNotes,
     hasPermission,
     isLoading: meQuery.isLoading,
+    isError: meQuery.isError,
+    error: meQuery.error,
   }
 }
