@@ -9,14 +9,14 @@ function isPublic(pathname: string): boolean {
   return PUBLIC_PATHS.some((p) => pathname.startsWith(p))
 }
 
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
 
   if (isPublic(pathname)) {
     return NextResponse.next()
   }
 
-  const session = getSession(request)
+  const session = await getSession(request)
   if (!session) {
     const loginUrl = new URL('/login', request.url)
     loginUrl.searchParams.set('from', pathname)

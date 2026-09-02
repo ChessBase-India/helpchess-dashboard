@@ -19,10 +19,9 @@ export function DonorsClient() {
   const [addDonorModalOpen, setAddDonorModalOpen] = useState(false);
   const [addDonationDialogOpen, setAddDonationDialogOpen] = useState(false);
 
-  const filteredDonors = useDonationsStore((state) => { return state.filteredDonors; });
+  const filtered = useDonationsStore((state) => { return state.filteredDonors(); });
   const donors = useDonationsStore((state) => { return state.donors; });
 
-  const filtered = filteredDonors();
   const totalFiltered = filtered.length;
   const totalAll = donors.length;
 

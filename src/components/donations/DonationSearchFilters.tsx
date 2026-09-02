@@ -18,7 +18,13 @@ export function DonationSearchFilters() {
   const drives = useDonationsStore((state) => { return state.drives; });
 
   const hasActiveFilters = Boolean(
-    filters.query || filters.dateFrom || filters.dateTo || filters.status || filters.paymentMethod || filters.source || filters.driveId
+    filters.query ||
+      filters.dateFrom ||
+      filters.dateTo ||
+      (filters.status && filters.status !== 'all') ||
+      (filters.paymentMethod && filters.paymentMethod !== 'all') ||
+      (filters.source && filters.source !== 'all') ||
+      (filters.driveId && filters.driveId !== 'all')
   );
 
   const formatDate = (dateStr: string) => {
@@ -53,7 +59,7 @@ export function DonationSearchFilters() {
               mode="single"
               selected={filters.dateFrom ? new Date(filters.dateFrom) : undefined}
               onSelect={(date) => {
-                setFilters({ dateFrom: date ? date.toISOString() : undefined });
+                setFilters({ dateFrom: date ? date.toISOString() : null });
               }}
             />
           </PopoverContent>
@@ -71,13 +77,18 @@ export function DonationSearchFilters() {
               mode="single"
               selected={filters.dateTo ? new Date(filters.dateTo) : undefined}
               onSelect={(date) => {
-                setFilters({ dateTo: date ? date.toISOString() : undefined });
+                setFilters({ dateTo: date ? date.toISOString() : null });
               }}
             />
           </PopoverContent>
         </Popover>
 
-        <Select value={filters.status || 'all'} onValueChange={(val) => { setFilters({ status: val === 'all' ? undefined : (val as DonationStatus) }); }}>
+        <Select
+          value={filters.status || 'all'}
+          onValueChange={(val) => {
+            setFilters({ status: val as DonationStatus | 'all' });
+          }}
+        >
           <SelectTrigger className="rounded-full h-9 px-4 w-auto min-w-[120px] border-border/60">
             <SelectValue placeholder="Status" />
           </SelectTrigger>
@@ -89,7 +100,12 @@ export function DonationSearchFilters() {
           </SelectContent>
         </Select>
 
-        <Select value={filters.paymentMethod || 'all'} onValueChange={(val) => { setFilters({ paymentMethod: val === 'all' ? undefined : (val as PaymentMethod) }); }}>
+        <Select
+          value={filters.paymentMethod || 'all'}
+          onValueChange={(val) => {
+            setFilters({ paymentMethod: val as PaymentMethod | 'all' });
+          }}
+        >
           <SelectTrigger className="rounded-full h-9 px-4 w-auto min-w-[140px] border-border/60">
             <SelectValue placeholder="Payment Method" />
           </SelectTrigger>
@@ -103,7 +119,12 @@ export function DonationSearchFilters() {
           </SelectContent>
         </Select>
 
-        <Select value={filters.source || 'all'} onValueChange={(val) => { setFilters({ source: val === 'all' ? undefined : (val as DonationSource) }); }}>
+        <Select
+          value={filters.source || 'all'}
+          onValueChange={(val) => {
+            setFilters({ source: val as DonationSource | 'all' });
+          }}
+        >
           <SelectTrigger className="rounded-full h-9 px-4 w-auto min-w-[120px] border-border/60">
             <SelectValue placeholder="Source" />
           </SelectTrigger>
@@ -115,7 +136,12 @@ export function DonationSearchFilters() {
           </SelectContent>
         </Select>
 
-        <Select value={filters.driveId || 'all'} onValueChange={(val) => { setFilters({ driveId: val === 'all' ? undefined : val }); }}>
+        <Select
+          value={filters.driveId || 'all'}
+          onValueChange={(val) => {
+            setFilters({ driveId: val });
+          }}
+        >
           <SelectTrigger className="rounded-full h-9 px-4 w-auto min-w-[140px] border-border/60">
             <SelectValue placeholder="Drive" />
           </SelectTrigger>

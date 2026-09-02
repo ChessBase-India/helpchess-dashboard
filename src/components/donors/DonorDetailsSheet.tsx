@@ -32,8 +32,9 @@ function getInitials(name: string): string {
 }
 
 export function DonorDetailsSheet({ donor, open, onOpenChange }: DonorDetailsSheetProps) {
-  const getDonationsByDonorId = useDonationsStore((s) => s.getDonationsByDonorId);
-  const donorDonations = donor ? getDonationsByDonorId(donor._id) : [];
+  const donorDonations = useDonationsStore((s) => {
+    return donor ? s.getDonationsByDonorId(donor._id) : [];
+  });
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {

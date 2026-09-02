@@ -11,14 +11,11 @@ import { Button } from '@/components/ui/button';
 
 export function DonationsClient() {
   const [dialogOpen, setDialogOpen] = useState(false);
-  
-  const filteredDonations = useDonationsStore((state) => { return state.filteredDonations; });
-  const donations = useDonationsStore((state) => { return state.donations; });
 
-  const filtered = filteredDonations();
+  const filtered = useDonationsStore((state) => { return state.filteredDonations(); });
+  const totalAll = useDonationsStore((state) => { return state.donations.length; });
   const totalFiltered = filtered.length;
-  const totalAll = donations.length;
-  
+
   const totalAmount = filtered.reduce((sum, row) => {
     return sum + row.amount;
   }, 0);

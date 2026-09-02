@@ -3,6 +3,7 @@ import { Inter, Plus_Jakarta_Sans } from 'next/font/google'
 import { ThemeProvider } from 'next-themes'
 import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { Providers } from './providers'
 import './globals.css'
 
 const inter = Inter({
@@ -36,9 +37,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           enableSystem
           disableTransitionOnChange
         >
-          <TooltipProvider>
-            {children}
-          </TooltipProvider>
+          <Providers>
+            <TooltipProvider>
+              {children}
+            </TooltipProvider>
+          </Providers>
           <Toaster richColors position="top-right" />
         </ThemeProvider>
       </body>
